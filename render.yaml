@@ -1,0 +1,27 @@
+# Despliegue en Render (Blueprint): un solo servicio web entrega la aplicación (carpeta dist) y la API.
+# Pasos: sube el proyecto a GitHub -> en Render elige New > Blueprint y selecciona el repositorio.
+services:
+  - type: web
+    name: bodeguita
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: 22          # node:sqlite necesita Node 22.5 o superior
+      - key: TOKEN_SECRET
+        generateValue: true # firma las sesiones; Render crea un valor aleatorio
+      - key: PERMITIR_REGISTRO
+        value: "false"     # en producción solo entran los usuarios ya creados (pon "true" para permitir registros)
+      # - key: OPENAI_API_KEY   # opcional: activa el asistente con OpenAI
+      #   sync: false
+      # DATOS PERSISTENTES: el disco del plan gratuito se borra en cada reinicio o despliegue.
+      # Para conservar bodeguita.db usa un plan de pago con disco y descomenta estas líneas:
+      # - key: DB_FILE
+      #   value: /var/data/bodeguita.db
+    # disk:
+    #   name: datos
+    #   mountPath: /var/data
+    #   sizeGB: 1
